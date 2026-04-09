@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencia Liceo Diego Portales</title>
+    <style>
+        /* ESTILOS GLOBALES */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .iphone-container {
+            background-color: #f2f2f7;
+            width: 375px; 
+            height: 812px;
+            border-radius: 50px;
+            border: 12px solid #333;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .view.active { display: flex; }
+
+        /* CABECERA CON LOGO */
+        .school-header { margin-top: 40px; text-align: center; width: 100%; }
+        
+        .main-logo {
+            width: 130px;
+            height: auto;
+            margin-bottom: 10px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #clock { font-size: 54px; font-weight: 200; color: #000; margin: 5px 0; }
+        #date-label { font-size: 16px; color: #1c1c1e; margin-bottom: 25px; }
+
+        /* INPUTS Y BOTONES */
+        .form-container { width: 90%; display: flex; flex-direction: column; gap: 12px; }
+        input, select { 
+            width: 100%; padding: 16px; border: 1px solid #ddd; border-radius: 14px; 
+            background: #fff; font-size: 16px; outline: none; text-align: center; 
+        }
+
+        .ios-btn { 
+            width: 100%; padding: 18px; background-color: #007aff; 
+            color: white; border: none; border-radius: 14px; 
+            font-size: 17px; font-weight: 600; cursor: pointer;
+        }
+
+        .ios-btn.secondary { background-color: #34c759; margin-top: 15px; }
+
+        /* LISTA DE CURSOS */
+        .nav-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; padding-top: 40px; margin-bottom: 20px; }
+        .back-link { color: #007aff; cursor: pointer; font-size: 16px; }
+        
+        .list-container { width: 100%; overflow-y: auto; flex: 1; padding-bottom: 20px; }
+        .course-group { margin-bottom: 20px; width: 100%; }
+        .course-header { background: #007aff; color: white; padding: 10px; border-radius: 10px; font-weight: bold; margin-bottom: 8px; font-size: 14px; }
+        
+        .student-row { 
+            background: white; padding: 12px; border-radius: 12px; margin-bottom: 6px;
+            display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+        }
+
+        .info-card { background: white; width: 100%; padding: 20px; border-radius: 20px; text-align: left; margin-top: 10px; }
+        
+        .late-text { color: #ff3b30; font-weight: bold; }
+        .ontime-text { color: #34c759; font-weight: bold; }
+        .badge-n { color: #34c759; font-weight: 800; }
+        .badge-a { color: #ff3b30; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+    <div class="iphone-container">
+        <section id="page-login" class="view active">
+            <header class="school-header">
+                <img src="diego portales.jpg" alt="Logo" class="main-logo">
+                <h1 id="clock">00:00:00</h1>
+                <p id="date-label">Cargando...</p>
+            </header>
+
+            <div class="form-container">
+                <input type="text" id="userName" placeholder="Nombre Completo">
+                <input type="text" id="userRun" placeholder="RUN">
+                <select id="userCourse">
+                    <option value="" disabled selected>Selecciona tu Curso</option>
+                    <optgroup label="1º Medio">
+                        <option value="1º Medio A">1º Medio A</option>
+                        <option value="1º Medio B">1º Medio B</option>
+                        <option value="1º Medio C">1º Medio C</option>
+                    </optgroup>
+                    <optgroup label="2º Medio">
+                        <option value="2º Medio A">2º Medio A</option>
+                        <option value="2º Medio B">2º Medio B</option>
+                        <option value="2º Medio C">2º Medio C</option>
+                    </optgroup>
+                    <optgroup label="3º Medio">
+                        <option value="3º Medio A">3º Medio A</option>
+                        <option value="3º Medio B">3º Medio B</option>
+                        <option value="3º Medio C">3º Medio C</option>
+                    </optgroup>
+                    <optgroup label="4º Medio">
+                        <option value="4º Medio A">4º Medio A</option>
+                        <option value="4º Medio B">4º Medio B</option>
+                        <option value="4º Medio C">4º Medio C</option>
+                    </optgroup>
+                </select>
+                <button type="button" onclick="registrar()" class="ios-btn">Registrar Entrada</button>
+            </div>
+        </section>
+
+        <section id="page-course" class="view">
+            <div class="nav-bar">
+                <span class="back-link" onclick="volver()">← Salir</span>
+                <h3 id="res-course-title">Curso</h3>
+                <span style="width:40px"></span>
+            </div>
+            <h2 id="res-status-text">Estado</h2>
+            <div class="info-card">
+                <p>Estudiante: <strong id="res-name"></strong></p>
+                <p>RUN: <strong id="res-run"></strong></p>
+                <p>N (Normal): <span class="ontime-text" id="count-ontime">0</span></p>
+                <p>A (Atraso): <span class="late-text" id="count-late">0</span></p>
+            </div>
+            <button type="button" onclick="verTodosLosCursos()" class="ios-btn secondary">Ver Lista de Cursos</button>
+        </section>
+
+        <section id="page-admin" class="view">
+            <div class="nav-bar">
+                <span class="back-link" onclick="irAResultado()">← Volver</span>
+                <h3>Registros por Curso</h3>
+                <span style="width:40px"></span>
+            </div>
+            <div id="master-list" class="list-container"></div>
+        </section>
+    </div>
+
+    <script>
+        // Limpiar base de datos al iniciar por primera vez para borrar pruebas
+        // Si ya quieres empezar a guardar datos reales, puedes borrar la línea de abajo.
+        localStorage.removeItem('asistencia_db');
+
+        function actualizarReloj() {
+            const ahora = new Date();
+            document.getElementById('clock').textContent = ahora.toLocaleTimeString('es-CL', { hour12: false });
+            document.getElementById('date-label').textContent = ahora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+
+        function registrar() {
+            const nombre = document.getElementById('userName').value;
+            const run = document.getElementById('userRun').value.trim();
+            const curso = document.getElementById('userCourse').value;
+
+            if(!nombre || !run || !curso) { alert("Completa todos los campos"); return; }
+
+            const ahora = new Date();
+            const esAtraso = (ahora.getHours() > 8 || (ahora.getHours() === 8 && ahora.getMinutes() > 0));
+
+            let db = JSON.parse(localStorage.getItem('asistencia_db')) || {};
+
+            if (!db[run]) {
+                db[run] = { nombre, curso, aTiempo: 0, atrasos: 0 };
+            }
+
+            if (esAtraso) db[run].atrasos++; else db[run].aTiempo++;
+            db[run].curso = curso;
+            
+            localStorage.setItem('asistencia_db', JSON.stringify(db));
+
+            document.getElementById('res-name').textContent = nombre;
+            document.getElementById('res-run').textContent = run;
+            document.getElementById('res-course-title').textContent = curso;
+            document.getElementById('count-ontime').textContent = db[run].aTiempo;
+            document.getElementById('count-late').textContent = db[run].atrasos;
+
+            const stTxt = document.getElementById('res-status-text');
+            if (esAtraso) {
+                stTxt.textContent = "ATRASADO ⚠️"; stTxt.className = "late-text";
+            } else {
+                stTxt.textContent = "LLEGADA NORMAL ✅"; stTxt.className = "ontime-text";
+            }
+
+            document.getElementById('page-login').classList.remove('active');
+            document.getElementById('page-course').classList.add('active');
+        }
+
+        function verTodosLosCursos() {
+            const db = JSON.parse(localStorage.getItem('asistencia_db')) || {};
+            const container = document.getElementById('master-list');
+            container.innerHTML = "";
+
+            const grupos = {};
+            Object.values(db).forEach(est => {
+                if (!grupos[est.curso]) grupos[est.curso] = [];
+                grupos[est.curso].push(est);
+            });
+
+            Object.keys(grupos).sort().forEach(c => {
+                let html = `<div class="course-group"><div class="course-header">${c}</div>`;
+                grupos[c].forEach(est => {
+                    html += `<div class="student-row">
+                        <strong>${est.nombre}</strong>
+                        <span><span class="badge-n">N: ${est.aTiempo}</span> | <span class="badge-a">A: ${est.atrasos}</span></span>
+                    </div>`;
+                });
+                container.innerHTML += html + `</div>`;
+            });
+
+            document.getElementById('page-course').classList.remove('active');
+            document.getElementById('page-admin').classList.add('active');
+        }
+
+        function volver() {
+            document.getElementById('page-course').classList.remove('active');
+            document.getElementById('page-login').classList.add('active');
+            document.getElementById('userName').value = "";
+            document.getElementById('userRun').value = "";
+        }
+
+        function irAResultado() {
+            document.getElementById('page-admin').classList.remove('active');
+            document.getElementById('page-course').classList.add('active');
+        }
+    </script>
+</body>
+</html>
